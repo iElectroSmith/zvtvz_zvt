@@ -4,7 +4,11 @@ import os
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import ORJSONResponse
+try:
+    from fastapi.responses import ORJSONResponse as DefaultJSONResponse
+except Exception:
+    # Fallback if orjson is not available under Python 3.13 or minimal installs
+    from fastapi.responses import JSONResponse as DefaultJSONResponse
 from fastapi_pagination import add_pagination
 
 from zvt import zvt_env
@@ -14,7 +18,7 @@ from zvt.rest.misc import misc_router
 from zvt.rest.trading import trading_router
 from zvt.rest.work import work_router
 
-app = FastAPI(default_response_class=ORJSONResponse)
+app = FastAPI(default_response_class=DefaultJSONResponse)
 
 origins = ["*"]
 

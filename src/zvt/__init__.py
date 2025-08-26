@@ -10,18 +10,15 @@ from logging.handlers import RotatingFileHandler
 from typing import List
 
 import pandas as pd
-import pkg_resources
-from pkg_resources import get_distribution, DistributionNotFound
+from importlib.metadata import version as _pkg_version, PackageNotFoundError
+from importlib import resources as _resources
 
 from zvt.consts import DATA_SAMPLE_ZIP_PATH, ZVT_TEST_HOME, ZVT_HOME, ZVT_TEST_DATA_PATH, ZVT_TEST_ZIP_DATA_PATH
 
 try:
-    dist_name = __name__
-    __version__ = get_distribution(dist_name).version
-except DistributionNotFound:
+    __version__ = _pkg_version(__name__)
+except PackageNotFoundError:
     __version__ = "unknown"
-finally:
-    del get_distribution, DistributionNotFound
 
 logger = logging.getLogger(__name__)
 
@@ -70,8 +67,9 @@ pd.set_option("display.max_columns", None)
 zvt_env = {}
 
 # load default config
-with open(pkg_resources.resource_filename("zvt", "config.json")) as f:
-    zvt_config = json.load(f)
+with _resources.as_file(_resources.files("zvt").joinpath("config.json")) as _cfg_path:
+    with open(_cfg_path) as f:
+        zvt_config = json.load(f)
 
 _plugins = {}
 
@@ -124,7 +122,8 @@ def init_env(zvt_home: str, **kwargs) -> dict:
 
 def init_resources(resource_path, force_overwrite=True):
     package_name = "zvt"
-    package_dir = pkg_resources.resource_filename(package_name, "resources")
+    with _resources.as_file(_resources.files(package_name).joinpath("resources")) as _res_dir:
+        package_dir = str(_res_dir)
     from zvt.utils.file_utils import list_all_files
 
     files: List[str] = list_all_files(package_dir, ext=None)
@@ -151,9 +150,9 @@ def init_config(pkg_name: str = None, current_config: dict = None, **kwargs) -> 
     config_path = os.path.join(zvt_env["zvt_home"], config_file)
     if not os.path.exists(config_path):
         try:
-            sample_config = pkg_resources.resource_filename(pkg_name, "config.json")
-            if os.path.exists(sample_config):
-                shutil.copyfile(sample_config, config_path)
+            with _resources.as_file(_resources.files(pkg_name).joinpath("config.json")) as _sample_cfg:
+                if os.path.exists(_sample_cfg):
+                    shutil.copyfile(_sample_cfg, config_path)
         except Exception as e:
             logger.warning(f"could not load config.json from package {pkg_name}")
 
