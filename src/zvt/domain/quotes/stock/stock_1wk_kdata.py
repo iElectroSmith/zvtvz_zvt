@@ -13,7 +13,10 @@ class Stock1wkKdata(KdataBase, StockKdataCommon):
 
 
 register_schema(
-    providers=["em", "qmt", "joinquant"], db_name="stock_1wk_kdata", schema_base=KdataBase, entity_type="stock"
+    providers=["em", "qmt", "joinquant", "tushare"],
+    db_name="stock_1wk_kdata",
+    schema_base=KdataBase,
+    entity_type="stock",
 )
 
 
