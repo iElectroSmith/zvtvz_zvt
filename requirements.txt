@@ -16,4 +16,5 @@ fastapi-pagination==0.12.23
 apscheduler==3.10.4
 eastmoneypy==0.2.0
 orjson==3.10.7; python_version < "3.13"
+tushare==1.2.89
 numpy==2.1.3

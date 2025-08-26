@@ -60,7 +60,9 @@ class StockDetail(StockMetaBase, TradableEntity):
 
 
 register_schema(
-    providers=["exchange", "joinquant", "eastmoney", "em", "qmt"], db_name="stock_meta", schema_base=StockMetaBase
+    providers=["exchange", "joinquant", "eastmoney", "em", "qmt", "tushare"],
+    db_name="stock_meta",
+    schema_base=StockMetaBase,
 )
 
 
